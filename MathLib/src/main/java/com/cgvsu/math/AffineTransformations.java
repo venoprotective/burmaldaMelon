@@ -1,8 +1,6 @@
 package com.cgvsu.math;
 
-/**
- * Builds affine transformation matrices for homogeneous column vectors.
- */
+
 public final class AffineTransformations {
     private AffineTransformations() {
     }
