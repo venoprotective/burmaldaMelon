@@ -1,18 +1,87 @@
 package com.cgvsu.math;
 
-// Это заготовка для собственной библиотеки для работы с линейной алгеброй
 public class Vector3f {
+    private static final float EPSILON = 1e-9f;
+
     public Vector3f(float x, float y, float z) {
         this.x = x;
         this.y = y;
         this.z = z;
     }
 
-    public boolean equals(Vector3f other) {
-        // todo: желательно, чтобы это была глобальная константа
-        final float eps = 1e-7f;
-        return Math.abs(x - other.x) < eps && Math.abs(y - other.y) < eps && Math.abs(z - other.z) < eps;
+    public Vector3f add(Vector3f vector) {
+        requireVector(vector);
+        return new Vector3f(x + vector.x, y + vector.y, z + vector.z);
     }
 
-    public float x, y, z;
+    public void addInPlace(Vector3f vector) {
+        requireVector(vector);
+        x += vector.x;
+        y += vector.y;
+        z += vector.z;
+    }
+
+    public Vector3f sub(Vector3f vector) {
+        requireVector(vector);
+        return new Vector3f(x - vector.x, y - vector.y, z - vector.z);
+    }
+
+    public float lengthSquared() {
+        return x * x + y * y + z * z;
+    }
+
+    public float length() {
+        return (float) Math.sqrt(lengthSquared());
+    }
+
+    public float distance(Vector3f vector) {
+        return sub(vector).length();
+    }
+
+    public Vector3f multiply(float scalar) {
+        return new Vector3f(x * scalar, y * scalar, z * scalar);
+    }
+
+    public Vector3f divide(float scalar) {
+        if (scalar == 0.0f) {
+            throw new IllegalArgumentException("Cannot divide vector by zero");
+        }
+        return multiply(1.0f / scalar);
+    }
+
+    public Vector3f normalized() {
+        float length = length();
+        if (length < EPSILON) {
+            throw new ArithmeticException("Cannot normalize zero vector");
+        }
+        return divide(length);
+    }
+
+    public float dot(Vector3f vector) {
+        requireVector(vector);
+        return x * vector.x + y * vector.y + z * vector.z;
+    }
+
+    public Vector3f cross(Vector3f vector) {
+        requireVector(vector);
+        return new Vector3f(
+                y * vector.z - z * vector.y,
+                z * vector.x - x * vector.z,
+                x * vector.y - y * vector.x);
+    }
+
+    private static void requireVector(Vector3f vector) {
+        if (vector == null) {
+            throw new IllegalArgumentException("Vector must not be null");
+        }
+    }
+
+    public float x;
+    public float y;
+    public float z;
+
+    @Override
+    public String toString() {
+        return String.format("Vector3f {x=%.3f, y=%.3f, z=%.3f}", x, y, z);
+    }
 }

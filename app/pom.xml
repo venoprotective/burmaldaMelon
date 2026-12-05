@@ -4,14 +4,17 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com</groupId>
+    <parent>
+        <groupId>com.venoprotective</groupId>
+        <artifactId>burmaldaMelon</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
     <artifactId>cgvsu</artifactId>
-    <version>1.0-SNAPSHOT</version>
     <name>Simple3DViewer</name>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <junit.version>5.8.1</junit.version>
         <javafx.version>17.0.0.1</javafx.version>
     </properties>
 
@@ -52,9 +55,6 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.11.0</version>
                 <configuration>
-                    <source>17</source>
-                    <target>17</target>
-                    <release>17</release>
                 </configuration>
             </plugin>
 

@@ -40,7 +40,6 @@
     </build>
 
     <modules>
-        <module>MathLib</module>
         <module>app</module>
     </modules>
 

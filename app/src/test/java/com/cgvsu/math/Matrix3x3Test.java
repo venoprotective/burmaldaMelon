@@ -53,6 +53,10 @@ public class Matrix3x3Test {
                 () -> new Matrix3x3(new float[2][3]));
         assertThrows(IllegalArgumentException.class,
                 () -> new Matrix3x3(new float[3][2]));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Matrix3x3(new float[][]{{1, 2, 3}, null, {7, 8, 9}}));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Matrix3x3(null));
     }
 
     @Test

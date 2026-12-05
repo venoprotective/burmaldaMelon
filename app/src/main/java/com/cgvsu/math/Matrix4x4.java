@@ -1,19 +1,18 @@
 package com.cgvsu.math;
 
 public class Matrix4x4 {
+    private static final int SIZE = 4;
     public float[][] data;
 
     public Matrix4x4() {
-        this.data = new float[4][4];
+        data = new float[SIZE][SIZE];
     }
 
     public Matrix4x4(float[][] inputData) {
-        if (inputData.length != 4 || inputData[0].length != 4) {
-            throw new IllegalArgumentException("wrong input matrix");
-        }
-        this.data = new float[4][4];
-        for (int row = 0; row < data.length; row++) {
-            System.arraycopy(inputData[row], 0, data[row], 0, data.length);
+        validateInput(inputData);
+        data = new float[SIZE][SIZE];
+        for (int row = 0; row < SIZE; row++) {
+            System.arraycopy(inputData[row], 0, data[row], 0, SIZE);
         }
     }
 
@@ -44,7 +43,7 @@ public class Matrix4x4 {
             throw new IllegalArgumentException("matrix must not be null");
         }
 
-        float[][] result = new float[4][4];
+        float[][] result = new float[SIZE][SIZE];
 
         for (int row = 0; row < data.length; row++) {
             for (int col = 0; col < data[0].length; col++) {
@@ -60,7 +59,7 @@ public class Matrix4x4 {
             throw new IllegalArgumentException("matrix must not be null");
         }
 
-        float[][] result = new float[4][4];
+        float[][] result = new float[SIZE][SIZE];
         for (int row = 0; row < data.length; row++) {
             for (int col = 0; col < data[0].length; col++) {
                 result[row][col] = data[row][col] - matrix.data[row][col];
@@ -75,11 +74,11 @@ public class Matrix4x4 {
             throw new IllegalArgumentException("matrix must not be null");
         }
 
-        float[][] result = new float[4][4];
-        for (int i = 0; i < data.length; i++) {
-            for (int j = 0; j < data[0].length; j++) {
+        float[][] result = new float[SIZE][SIZE];
+        for (int i = 0; i < SIZE; i++) {
+            for (int j = 0; j < SIZE; j++) {
                 float sum = 0f;
-                for (int k = 0; k < data.length; k++) {
+                for (int k = 0; k < SIZE; k++) {
                     sum += data[i][k] * matrix.data[k][j];
                 }
                 result[i][j] = sum;
@@ -112,12 +111,14 @@ public class Matrix4x4 {
         return result;
     }
 
-    public void print() {
-        for (int row = 0; row < data.length; row++) {
-            for (int col = 0; col < data[0].length; col++) {
-                System.out.printf(" %6.2f", data[row][col]);
+    private static void validateInput(float[][] inputData) {
+        if (inputData == null || inputData.length != SIZE) {
+            throw new IllegalArgumentException("Matrix must be 4 by 4");
+        }
+        for (float[] row : inputData) {
+            if (row == null || row.length != SIZE) {
+                throw new IllegalArgumentException("Matrix must be 4 by 4");
             }
-            System.out.println();
         }
     }
 }

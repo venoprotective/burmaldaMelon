@@ -38,6 +38,10 @@ public class Matrix4x4Test {
                 () -> new Matrix4x4(new float[3][4]));
         assertThrows(IllegalArgumentException.class,
                 () -> new Matrix4x4(new float[4][3]));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Matrix4x4(new float[][]{{1, 2, 3, 4}, null, {1, 2, 3, 4}, {1, 2, 3, 4}}));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Matrix4x4(null));
     }
 
     @Test
