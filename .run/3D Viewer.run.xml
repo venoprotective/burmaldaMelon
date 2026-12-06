@@ -1,0 +1,33 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="3D Viewer" type="MavenRunConfiguration" factoryName="Maven">
+    <MavenSettings>
+      <option name="myGeneralSettings">
+        <GeneralSettings>
+          <option name="mavenHome" value="Bundled (Maven 3)" />
+        </GeneralSettings>
+      </option>
+      <option name="myRunnerSettings">
+        <MavenRunnerSettings />
+      </option>
+      <option name="myRunnerParameters">
+        <MavenRunnerParameters>
+          <option name="cmdOptions" />
+          <option name="goals">
+            <list>
+              <option value="javafx:run" />
+            </list>
+          </option>
+          <option name="profiles" />
+          <option name="projects">
+            <list>
+              <option value="$PROJECT_DIR$/app/pom.xml" />
+            </list>
+          </option>
+          <option name="resolveToWorkspace" value="false" />
+          <option name="workingDirPath" value="$PROJECT_DIR$/app" />
+        </MavenRunnerParameters>
+      </option>
+    </MavenSettings>
+    <method v="2" />
+  </configuration>
+</component>
