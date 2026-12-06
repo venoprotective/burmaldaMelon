@@ -57,6 +57,16 @@ public class Vector3f {
         return divide(length);
     }
 
+    public void normalizeInPlace() {
+        float length = length();
+        if (length < EPSILON) {
+            throw new ArithmeticException("Cannot normalize zero vector");
+        }
+        x /= length;
+        y /= length;
+        z /= length;
+    }
+
     public float dot(Vector3f vector) {
         requireVector(vector);
         return x * vector.x + y * vector.y + z * vector.z;

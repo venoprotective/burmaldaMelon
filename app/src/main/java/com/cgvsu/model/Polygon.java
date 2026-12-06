@@ -16,17 +16,27 @@ public class Polygon {
     }
 
     public void setVertexIndices(ArrayList<Integer> vertexIndices) {
-        assert vertexIndices.size() >= 3;
+        if (vertexIndices == null || vertexIndices.size() < 3) {
+            throw new IllegalArgumentException("vertexIndices must contain at least 3 elements");
+        }
         this.vertexIndices = vertexIndices;
     }
 
     public void setTextureVertexIndices(ArrayList<Integer> textureVertexIndices) {
-        assert textureVertexIndices.size() >= 3;
+        if (textureVertexIndices == null
+                || (!textureVertexIndices.isEmpty()
+                && textureVertexIndices.size() != vertexIndices.size())) {
+            throw new IllegalArgumentException("textureVertexIndices size must match vertexIndices size");
+        }
         this.textureVertexIndices = textureVertexIndices;
     }
 
     public void setNormalIndices(ArrayList<Integer> normalIndices) {
-        assert normalIndices.size() >= 3;
+        if (normalIndices == null
+                || (!normalIndices.isEmpty()
+                && normalIndices.size() != vertexIndices.size())) {
+            throw new IllegalArgumentException("normalIndices size must match vertexIndices size");
+        }
         this.normalIndices = normalIndices;
     }
 
