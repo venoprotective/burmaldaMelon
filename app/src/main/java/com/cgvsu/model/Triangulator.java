@@ -2,6 +2,10 @@ package com.cgvsu.model;
 
 import java.util.ArrayList;
 
+/**
+ * Триангулирует модель веером
+ */
+
 public class Triangulator {
     private Triangulator() {}
 
