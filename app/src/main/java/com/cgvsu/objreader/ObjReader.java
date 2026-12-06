@@ -56,6 +56,13 @@ public class ObjReader {
 
 	// Всем методам кроме основного я поставил модификатор доступа protected, чтобы обращаться к ним в тестах
 	protected static Vector3f parseVertex(final ArrayList<String> wordsInLineWithoutToken, int lineInd) {
+		if (wordsInLineWithoutToken.size() < 3) {
+			throw new ObjReaderException("Too few vertex arguments.", lineInd);
+		}
+		if (wordsInLineWithoutToken.size() > 3) {
+			throw new ObjReaderException("Too many vertex arguments.", lineInd);
+		}
+
 		try {
 			return new Vector3f(
 					Float.parseFloat(wordsInLineWithoutToken.get(0)),
@@ -65,8 +72,6 @@ public class ObjReader {
 		} catch(NumberFormatException e) {
 			throw new ObjReaderException("Failed to parse float value.", lineInd);
 
-		} catch(IndexOutOfBoundsException e) {
-			throw new ObjReaderException("Too few vertex arguments.", lineInd);
 		}
 	}
 
