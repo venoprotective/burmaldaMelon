@@ -1,0 +1,50 @@
+.root {
+    -fx-background-color: linear-gradient(to bottom, #18212f, #0d131d);
+    -fx-font-family: "Segoe UI", "Noto Sans", sans-serif;
+}
+
+.menu-bar {
+    -fx-background-color: #1b2636;
+    -fx-background-insets: 0;
+    -fx-padding: 5 12;
+    -fx-border-color: transparent transparent #31435a transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.menu-bar .label {
+    -fx-text-fill: #dce7f5;
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+}
+
+.menu:hover,
+.menu:showing {
+    -fx-background-color: #2a3d56;
+    -fx-background-radius: 5px;
+}
+
+.context-menu {
+    -fx-background-color: #202d3e;
+    -fx-background-radius: 7px;
+    -fx-border-color: #3b516b;
+    -fx-border-radius: 7px;
+    -fx-padding: 5px;
+}
+
+.menu-item {
+    -fx-padding: 7 18;
+}
+
+.menu-item .label {
+    -fx-text-fill: #dce7f5;
+    -fx-font-size: 13px;
+}
+
+.menu-item:focused {
+    -fx-background-color: #3b7c6b;
+    -fx-background-radius: 4px;
+}
+
+.menu-item:focused .label {
+    -fx-text-fill: #ffffff;
+}
