@@ -18,13 +18,14 @@ public class Simple3DViewer extends Application {
         Scene scene = new Scene(viewport);
         scene.getStylesheets().add(Objects.requireNonNull(
                 getClass().getResource("styles/viewer.css")).toExternalForm());
-        stage.setMinWidth(1600);
-        stage.setMinHeight(900);
+        stage.setMinWidth(960);
+        stage.setMinHeight(600);
         viewport.prefWidthProperty().bind(scene.widthProperty());
         viewport.prefHeightProperty().bind(scene.heightProperty());
 
         stage.setTitle("Simple3DViewer");
         stage.setScene(scene);
+        stage.setMaximized(true);
         stage.show();
     }
 
