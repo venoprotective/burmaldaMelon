@@ -6,6 +6,8 @@ module com.cgvsu {
 
 
     opens com.cgvsu to javafx.fxml;
+    opens com.cgvsu.math;
+    opens com.cgvsu.objreader;
     exports com.cgvsu;
     exports com.cgvsu.math;
 }
