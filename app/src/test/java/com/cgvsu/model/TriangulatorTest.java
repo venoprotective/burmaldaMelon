@@ -121,24 +121,20 @@ class TriangulatorTest {
 
     @Test
     void mismatchedTextureIndicesSizeThrows() {
-        Model model = modelWithVertices(4);
         Polygon p = new Polygon();
         p.setVertexIndices(ints(0, 1, 2, 3));
-        p.setTextureVertexIndices(ints(10, 11, 12));
-        model.polygons.add(p);
 
-        assertThrows(IllegalArgumentException.class, () -> Triangulator.triangulate(model));
+        assertThrows(IllegalArgumentException.class,
+                () -> p.setTextureVertexIndices(ints(10, 11, 12)));
     }
 
     @Test
     void mismatchedNormalIndicesSizeThrows() {
-        Model model = modelWithVertices(4);
         Polygon p = new Polygon();
         p.setVertexIndices(ints(0, 1, 2, 3));
-        p.setNormalIndices(ints(20, 21));
-        model.polygons.add(p);
 
-        assertThrows(IllegalArgumentException.class, () -> Triangulator.triangulate(model));
+        assertThrows(IllegalArgumentException.class,
+                () -> p.setNormalIndices(ints(20, 21)));
     }
 
     @Test
