@@ -26,6 +26,7 @@ public class Rasterizer {
         lowerBorder = Math.min(height - 1, lowerBorder);
 
         int middleLine = getMiddle(verY);
+        middleLine = Math.max(upperBorder, Math.min(lowerBorder, middleLine));
 
         drawHalfOfTriangle(pixels, zBuffer, width, height, upperBorder, middleLine,
                 leftBorder, rightBorder, verX, verY, verZ);
@@ -82,18 +83,18 @@ public class Rasterizer {
     private static int[] getBorders(int[] verX, int[] verY, int y) {
         int leftX = Integer.MAX_VALUE;
         int rightX = Integer.MIN_VALUE;
+        boolean found = false;
 
         for (int i = 0; i < 3; i++) {
             int j = (i + 1) % 3;
-            int x1 = verX[i];
-            int y1 = verY[i];
-            int x2 = verX[j];
-            int y2 = verY[j];
+            int x1 = verX[i], y1 = verY[i];
+            int x2 = verX[j], y2 = verY[j];
 
             if (y1 == y2) {
                 if (y == y1) {
                     leftX  = Math.min(leftX,  Math.min(x1, x2));
                     rightX = Math.max(rightX, Math.max(x1, x2));
+                    found = true;
                 }
                 continue;
             }
@@ -104,12 +105,13 @@ public class Rasterizer {
 
             double t = (double) (y - y1) / (y2 - y1);
             int x = (int) Math.round(x1 + (x2 - x1) * t);
-
-            leftX  = Math.min(leftX,  x);
+            leftX  = Math.min(leftX, x);
             rightX = Math.max(rightX, x);
+            found = true;
         }
 
-        return new int[]{Math.min(leftX, rightX), Math.max(leftX, rightX)};
+        if (!found) return new int[]{1, 0}; // пустой диапазон
+        return new int[]{leftX, rightX};
     }
 
     private static int getMiddle(int[] coordsY) {

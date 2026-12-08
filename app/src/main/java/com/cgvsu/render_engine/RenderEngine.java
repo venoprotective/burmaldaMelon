@@ -4,17 +4,17 @@ import java.util.ArrayList;
 import java.util.Arrays;
 
 import com.cgvsu.math.Vector3f;
-import com.cgvsu.math.Matrix4x4;
+import com.cgvsu.rasterization.Rasterizer;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.PixelFormat;
+import javafx.scene.image.WritableImage;
 import javax.vecmath.*;
 import com.cgvsu.model.Model;
-import javafx.scene.image.WritableImage;
-
+import com.cgvsu.model.Polygon;
 import static com.cgvsu.render_engine.GraphicConveyor.*;
 
 public class RenderEngine {
 
-    // кэш буферов чтобы не создавать каждый раз
     private static int cachedWidth = -1;
     private static int cachedHeight = -1;
     private static int[] pixels;
@@ -28,8 +28,8 @@ public class RenderEngine {
             final int width,
             final int height)
     {
+        if (width <= 0 || height <= 0) return;
 
-        // Если размер экрана изменился — пересоздаём буферы
         if (width != cachedWidth || height != cachedHeight) {
             cachedWidth = width;
             cachedHeight = height;
@@ -37,46 +37,66 @@ public class RenderEngine {
             zBuffer = new float[width * height];
             image = new WritableImage(width, height);
         }
-        
-        Arrays.fill(pixels, 0x111111);
+
+        Arrays.fill(pixels, 0xFFFFFFFF);
         Arrays.fill(zBuffer, Float.MAX_VALUE);
 
         Matrix4f modelMatrix = rotateScaleTranslate();
         Matrix4f viewMatrix = camera.getViewMatrix();
         Matrix4f projectionMatrix = camera.getProjectionMatrix();
 
-        Matrix4f modelViewProjectionMatrix = new Matrix4f(modelMatrix);
-        modelViewProjectionMatrix.mul(viewMatrix);
-        modelViewProjectionMatrix.mul(projectionMatrix);
+        Matrix4f mvp = new Matrix4f(modelMatrix);
+        mvp.mul(viewMatrix);
+        mvp.mul(projectionMatrix);
 
         final int nPolygons = mesh.polygons.size();
         for (int polygonInd = 0; polygonInd < nPolygons; ++polygonInd) {
-            final int nVerticesInPolygon = mesh.polygons.get(polygonInd).getVertexIndices().size();
+            Polygon polygon = mesh.polygons.get(polygonInd);
+            ArrayList<Integer> vIndices = polygon.getVertexIndices();
 
-            ArrayList<Point2f> resultPoints = new ArrayList<>();
-            for (int vertexInPolygonInd = 0; vertexInPolygonInd < nVerticesInPolygon; ++vertexInPolygonInd) {
-                Vector3f vertex = mesh.vertices.get(mesh.polygons.get(polygonInd).getVertexIndices().get(vertexInPolygonInd));
+            if (vIndices.size() != 3) continue;
 
-                javax.vecmath.Vector3f vertexVecmath = new javax.vecmath.Vector3f(vertex.x, vertex.y, vertex.z);
+            int[] verX = new int[3];
+            int[] verY = new int[3];
+            float[] verZ = new float[3];
+            boolean skip = false;
 
-                Point2f resultPoint = vertexToPoint(multiplyMatrix4ByVector3(modelViewProjectionMatrix, vertexVecmath), width, height);
-                resultPoints.add(resultPoint);
+            for (int i = 0; i < 3; i++) {
+                Vector3f v = mesh.vertices.get(vIndices.get(i));
+
+                Vector4f clip = new Vector4f(
+                        v.x * mvp.m00 + v.y * mvp.m10 + v.z * mvp.m20 + mvp.m30,
+                        v.x * mvp.m01 + v.y * mvp.m11 + v.z * mvp.m21 + mvp.m31,
+                        v.x * mvp.m02 + v.y * mvp.m12 + v.z * mvp.m22 + mvp.m32,
+                        v.x * mvp.m03 + v.y * mvp.m13 + v.z * mvp.m23 + mvp.m33);
+
+                if (clip.w <= 0.0001f) {
+                    skip = true;
+                    break;
+                }
+
+                float ndcX = clip.x / clip.w;
+                float ndcY = clip.y / clip.w;
+                float ndcZ = clip.z / clip.w;
+
+                float screenX = (ndcX * 0.5f + 0.5f) * width;
+                float screenY = (-ndcY * 0.5f + 0.5f) * height;
+
+                verX[i] = Math.round(screenX);
+                verY[i] = Math.round(screenY);
+                verZ[i] = ndcZ;
             }
 
-            for (int vertexInPolygonInd = 1; vertexInPolygonInd < nVerticesInPolygon; ++vertexInPolygonInd) {
-                graphicsContext.strokeLine(
-                        resultPoints.get(vertexInPolygonInd - 1).x,
-                        resultPoints.get(vertexInPolygonInd - 1).y,
-                        resultPoints.get(vertexInPolygonInd).x,
-                        resultPoints.get(vertexInPolygonInd).y);
-            }
+            if (skip) continue;
 
-            if (nVerticesInPolygon > 0)
-                graphicsContext.strokeLine(
-                        resultPoints.get(nVerticesInPolygon - 1).x,
-                        resultPoints.get(nVerticesInPolygon - 1).y,
-                        resultPoints.get(0).x,
-                        resultPoints.get(0).y);
+            Rasterizer.fillTriangle(pixels, zBuffer, width, height, verX, verY, verZ);
         }
+
+        image.getPixelWriter().setPixels(
+                0, 0, width, height,
+                PixelFormat.getIntArgbInstance(),
+                pixels, 0, width);
+
+        graphicsContext.drawImage(image, 0, 0);
     }
 }
