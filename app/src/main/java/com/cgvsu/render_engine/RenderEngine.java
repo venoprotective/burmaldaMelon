@@ -3,12 +3,13 @@ package com.cgvsu.render_engine;
 import java.util.ArrayList;
 import java.util.Arrays;
 
+import com.cgvsu.math.Matrix4x4;
 import com.cgvsu.math.Vector3f;
+import com.cgvsu.math.Vector4f;
 import com.cgvsu.rasterization.Rasterizer;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.PixelFormat;
 import javafx.scene.image.WritableImage;
-import javax.vecmath.*;
 import com.cgvsu.model.Model;
 import com.cgvsu.model.Polygon;
 
@@ -45,13 +46,12 @@ public class RenderEngine {
         Arrays.fill(pixels, 0xEEEEEE);
         Arrays.fill(zBuffer, Float.MAX_VALUE);
 
-        Matrix4f modelMatrix = rotateScaleTranslate();
-        Matrix4f viewMatrix = camera.getViewMatrix();
-        Matrix4f projectionMatrix = camera.getProjectionMatrix();
+        Matrix4x4 modelMatrix = rotateScaleTranslate();
+        Matrix4x4 viewMatrix = camera.getViewMatrix();
+        Matrix4x4 projectionMatrix = camera.getProjectionMatrix();
 
-        Matrix4f mvp = new Matrix4f(modelMatrix);
-        mvp.mul(viewMatrix);
-        mvp.mul(projectionMatrix);
+        Matrix4x4 mvp = projectionMatrix.multiply(viewMatrix);
+        mvp.multiplyInPlace(modelMatrix);
 
         final int nPolygons = mesh.polygons.size();
 
@@ -67,7 +67,7 @@ public class RenderEngine {
         graphicsContext.drawImage(image, 0, 0);
     }
 
-    public static void renderPolygons(int nPolygons, Model mesh, Matrix4f mvp, int height, int width){
+    public static void renderPolygons(int nPolygons, Model mesh, Matrix4x4 mvp, int height, int width){
         for (int polygonInd = 0; polygonInd < nPolygons; ++polygonInd) {
             Polygon polygon = mesh.polygons.get(polygonInd);
             ArrayList<Integer> vIndices = polygon.getVertexIndices();
@@ -80,11 +80,7 @@ public class RenderEngine {
 
             for (int i = 0; i < 3; i++) {
                 Vector3f v = mesh.vertices.get(vIndices.get(i));
-                Vector4f clip = new Vector4f(
-                        v.x * mvp.m00 + v.y * mvp.m10 + v.z * mvp.m20 + mvp.m30,
-                        v.x * mvp.m01 + v.y * mvp.m11 + v.z * mvp.m21 + mvp.m31,
-                        v.x * mvp.m02 + v.y * mvp.m12 + v.z * mvp.m22 + mvp.m32,
-                        v.x * mvp.m03 + v.y * mvp.m13 + v.z * mvp.m23 + mvp.m33);
+                Vector4f clip = transformVertex(mvp, v);
 
                 if (clip.w <= 0.0001f) { skip = true; break; }
 
@@ -103,7 +99,7 @@ public class RenderEngine {
         }
     }
 
-    public static void renderMeshWithZBuffer(int nPolygons, Model mesh, Matrix4f mvp, int height, int width){
+    public static void renderMeshWithZBuffer(int nPolygons, Model mesh, Matrix4x4 mvp, int height, int width){
         for (int polygonInd = 0; polygonInd < nPolygons; ++polygonInd) {
             Polygon polygon = mesh.polygons.get(polygonInd);
             ArrayList<Integer> vIndices = polygon.getVertexIndices();
@@ -116,11 +112,7 @@ public class RenderEngine {
 
             for (int i = 0; i < 3; i++) {
                 Vector3f v = mesh.vertices.get(vIndices.get(i));
-                Vector4f clip = new Vector4f(
-                        v.x * mvp.m00 + v.y * mvp.m10 + v.z * mvp.m20 + mvp.m30,
-                        v.x * mvp.m01 + v.y * mvp.m11 + v.z * mvp.m21 + mvp.m31,
-                        v.x * mvp.m02 + v.y * mvp.m12 + v.z * mvp.m22 + mvp.m32,
-                        v.x * mvp.m03 + v.y * mvp.m13 + v.z * mvp.m23 + mvp.m33);
+                Vector4f clip = transformVertex(mvp, v);
 
                 if (clip.w <= 0.0001f) { skip = true; break; }
 
@@ -149,7 +141,7 @@ public class RenderEngine {
         }
     }
 
-    public static void renderMesh(int nPolygons, Model mesh, Matrix4f mvp, int height, int width) {
+    public static void renderMesh(int nPolygons, Model mesh, Matrix4x4 mvp, int height, int width) {
         for (int polygonInd = 0; polygonInd < nPolygons; ++polygonInd) {
             Polygon polygon = mesh.polygons.get(polygonInd);
             ArrayList<Integer> vIndices = polygon.getVertexIndices();
@@ -161,11 +153,7 @@ public class RenderEngine {
 
             for (int i = 0; i < 3; i++) {
                 Vector3f v = mesh.vertices.get(vIndices.get(i));
-                Vector4f clip = new Vector4f(
-                        v.x * mvp.m00 + v.y * mvp.m10 + v.z * mvp.m20 + mvp.m30,
-                        v.x * mvp.m01 + v.y * mvp.m11 + v.z * mvp.m21 + mvp.m31,
-                        v.x * mvp.m02 + v.y * mvp.m12 + v.z * mvp.m22 + mvp.m32,
-                        v.x * mvp.m03 + v.y * mvp.m13 + v.z * mvp.m23 + mvp.m33);
+                Vector4f clip = transformVertex(mvp, v);
 
                 if (clip.w <= 0.0001f) { skip = true; break; }
 
@@ -182,5 +170,11 @@ public class RenderEngine {
             drawLineNoZ(pixels, width, height, verX[1], verY[1], verX[2], verY[2], LINE_COLOR);
             drawLineNoZ(pixels, width, height, verX[2], verY[2], verX[0], verY[0], LINE_COLOR);
         }
+    }
+
+    private static Vector4f transformVertex(Matrix4x4 matrix, Vector3f vertex) {
+        Vector4f result = new Vector4f(vertex.x, vertex.y, vertex.z, 1.0f);
+        matrix.multiplyInPlace(result);
+        return result;
     }
 }
