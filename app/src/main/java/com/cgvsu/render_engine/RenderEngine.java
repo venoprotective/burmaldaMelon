@@ -11,6 +11,8 @@ import javafx.scene.image.WritableImage;
 import javax.vecmath.*;
 import com.cgvsu.model.Model;
 import com.cgvsu.model.Polygon;
+
+import static com.cgvsu.rasterization.Rasterizer.drawLineNoZ;
 import static com.cgvsu.render_engine.GraphicConveyor.*;
 
 public class RenderEngine {
@@ -53,9 +55,9 @@ public class RenderEngine {
 
         final int nPolygons = mesh.polygons.size();
 
-        renderMesh(GraphicsContext, mesh, mvp, height, width);
-        renderPolygons(nPolygons, mesh, mvp, height, width);
-        renderMeshWithZBuffer(nPolygons, mesh, mvp, height, width);
+        renderMesh(nPolygons, mesh, mvp, height, width);
+        //renderPolygons(nPolygons, mesh, mvp, height, width);
+        //renderMeshWithZBuffer(nPolygons, mesh, mvp, height, width);
 
         image.getPixelWriter().setPixels(
                 0, 0, width, height,
@@ -147,33 +149,38 @@ public class RenderEngine {
         }
     }
 
-    public static void renderMesh(GraphicsContext gc, int nPolygons, Model mesh, Matrix4f mvp, int height, int width){
+    public static void renderMesh(int nPolygons, Model mesh, Matrix4f mvp, int height, int width) {
         for (int polygonInd = 0; polygonInd < nPolygons; ++polygonInd) {
-            final int nVerticesInPolygon = mesh.polygons.get(polygonInd).getVertexIndices().size();
+            Polygon polygon = mesh.polygons.get(polygonInd);
+            ArrayList<Integer> vIndices = polygon.getVertexIndices();
+            if (vIndices.size() != 3) continue;
 
-            ArrayList<Point2f> resultPoints = new ArrayList<>();
-            for (int vertexInPolygonInd = 0; vertexInPolygonInd < nVerticesInPolygon; ++vertexInPolygonInd) {
-                Vector3f vertex = mesh.vertices.get(mesh.polygons.get(polygonInd).getVertexIndices().get(vertexInPolygonInd));
+            int[] verX = new int[3];
+            int[] verY = new int[3];
+            boolean skip = false;
 
-                javax.vecmath.Vector3f vertexVecmath = new javax.vecmath.Vector3f(vertex.x, vertex.y, vertex.z);
+            for (int i = 0; i < 3; i++) {
+                Vector3f v = mesh.vertices.get(vIndices.get(i));
+                Vector4f clip = new Vector4f(
+                        v.x * mvp.m00 + v.y * mvp.m10 + v.z * mvp.m20 + mvp.m30,
+                        v.x * mvp.m01 + v.y * mvp.m11 + v.z * mvp.m21 + mvp.m31,
+                        v.x * mvp.m02 + v.y * mvp.m12 + v.z * mvp.m22 + mvp.m32,
+                        v.x * mvp.m03 + v.y * mvp.m13 + v.z * mvp.m23 + mvp.m33);
 
-                Point2f resultPoint = vertexToPoint(multiplyMatrix4ByVector3(mvp, vertexVecmath), width, height);
-                resultPoints.add(resultPoint);
+                if (clip.w <= 0.0001f) { skip = true; break; }
+
+                float ndcX = clip.x / clip.w;
+                float ndcY = clip.y / clip.w;
+
+                verX[i] = Math.round((ndcX * 0.5f + 0.5f) * width);
+                verY[i] = Math.round((-ndcY * 0.5f + 0.5f) * height);
             }
 
-            for (int vertexInPolygonInd = 1; vertexInPolygonInd < nVerticesInPolygon; ++vertexInPolygonInd) {
-                graphicsContext.strokeLine(
-                        resultPoints.get(vertexInPolygonInd - 1).x,
-                        resultPoints.get(vertexInPolygonInd - 1).y,
-                        resultPoints.get(vertexInPolygonInd).x,
-                        resultPoints.get(vertexInPolygonInd).y);
-            }
+            if (skip) continue;
 
-            if (nVerticesInPolygon > 0)
-                graphicsContext.strokeLine(
-                        resultPoints.get(nVerticesInPolygon - 1).x,
-                        resultPoints.get(nVerticesInPolygon - 1).y,
-                        resultPoints.get(0).x,
-                        resultPoints.get(0).y);
+            drawLineNoZ(pixels, width, height, verX[0], verY[0], verX[1], verY[1], LINE_COLOR);
+            drawLineNoZ(pixels, width, height, verX[1], verY[1], verX[2], verY[2], LINE_COLOR);
+            drawLineNoZ(pixels, width, height, verX[2], verY[2], verX[0], verY[0], LINE_COLOR);
+        }
     }
 }
