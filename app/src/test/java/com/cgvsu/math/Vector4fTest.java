@@ -35,6 +35,24 @@ public class Vector4fTest {
     }
 
     @Test
+    void inPlaceOperationsMutateVector() {
+        Vector4f vector = new Vector4f(4, 6, 8, 10);
+        vector.subInPlace(new Vector4f(1, 2, 3, 4));
+        vector.multiplyInPlace(2);
+        vector.divideInPlace(3);
+        assertEquals(2f, vector.x, DELTA);
+        assertEquals(8f / 3f, vector.y, DELTA);
+        assertEquals(10f / 3f, vector.z, DELTA);
+        assertEquals(4f, vector.w, DELTA);
+
+        vector.crossInPlace(new Vector4f(0, 1, 0, 5));
+        assertEquals(-10f / 3f, vector.x, DELTA);
+        assertEquals(0f, vector.y, DELTA);
+        assertEquals(2f, vector.z, DELTA);
+        assertEquals(0f, vector.w, DELTA);
+    }
+
+    @Test
     void lengthAndLengthSquared() {
         Vector4f v = new Vector4f(1, 2, 2, 4);
         assertEquals(25f, v.lengthSquared(), DELTA);

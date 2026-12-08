@@ -32,6 +32,22 @@ public class Vector3fTest {
     }
 
     @Test
+    void inPlaceOperationsMutateVector() {
+        Vector3f vector = new Vector3f(4, 6, 8);
+        vector.subInPlace(new Vector3f(1, 2, 3));
+        vector.multiplyInPlace(2);
+        vector.divideInPlace(3);
+        assertEquals(2f, vector.x, DELTA);
+        assertEquals(8f / 3f, vector.y, DELTA);
+        assertEquals(10f / 3f, vector.z, DELTA);
+
+        vector.crossInPlace(new Vector3f(0, 1, 0));
+        assertEquals(-10f / 3f, vector.x, DELTA);
+        assertEquals(0f, vector.y, DELTA);
+        assertEquals(2f, vector.z, DELTA);
+    }
+
+    @Test
     void lengthAndLengthSquared() {
         Vector3f v = new Vector3f(2, 3, 6);
         assertEquals(49f, v.lengthSquared(), DELTA);

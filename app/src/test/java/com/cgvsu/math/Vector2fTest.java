@@ -42,6 +42,19 @@ public class Vector2fTest {
     }
 
     @Test
+    void inPlaceOperationsMutateVector() {
+        Vector2f vector = new Vector2f(4, 6);
+        vector.subInPlace(new Vector2f(1, 2));
+        vector.multiplyInPlace(2);
+        vector.divideInPlace(3);
+        assertEquals(2f, vector.x, DELTA);
+        assertEquals(8f / 3f, vector.y, DELTA);
+
+        vector.normalizeInPlace();
+        assertEquals(1f, vector.length(), DELTA);
+    }
+
+    @Test
     void lengthAndLengthSquared() {
         Vector2f v = new Vector2f(3, 4);
         assertEquals(25f, v.lengthSquared(), DELTA);

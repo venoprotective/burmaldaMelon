@@ -26,6 +26,13 @@ public class Vector3f {
         return new Vector3f(x - vector.x, y - vector.y, z - vector.z);
     }
 
+    public void subInPlace(Vector3f vector) {
+        requireVector(vector);
+        x -= vector.x;
+        y -= vector.y;
+        z -= vector.z;
+    }
+
     public float lengthSquared() {
         return x * x + y * y + z * z;
     }
@@ -42,11 +49,24 @@ public class Vector3f {
         return new Vector3f(x * scalar, y * scalar, z * scalar);
     }
 
+    public void multiplyInPlace(float scalar) {
+        x *= scalar;
+        y *= scalar;
+        z *= scalar;
+    }
+
     public Vector3f divide(float scalar) {
         if (scalar == 0.0f) {
             throw new IllegalArgumentException("Cannot divide vector by zero");
         }
         return multiply(1.0f / scalar);
+    }
+
+    public void divideInPlace(float scalar) {
+        if (scalar == 0.0f) {
+            throw new IllegalArgumentException("Cannot divide vector by zero");
+        }
+        multiplyInPlace(1.0f / scalar);
     }
 
     public Vector3f normalized() {
@@ -62,9 +82,7 @@ public class Vector3f {
         if (length < EPSILON) {
             throw new ArithmeticException("Cannot normalize zero vector");
         }
-        x /= length;
-        y /= length;
-        z /= length;
+        divideInPlace(length);
     }
 
     public float dot(Vector3f vector) {
@@ -78,6 +96,13 @@ public class Vector3f {
                 y * vector.z - z * vector.y,
                 z * vector.x - x * vector.z,
                 x * vector.y - y * vector.x);
+    }
+
+    public void crossInPlace(Vector3f vector) {
+        Vector3f result = cross(vector);
+        x = result.x;
+        y = result.y;
+        z = result.z;
     }
 
     private static void requireVector(Vector3f vector) {

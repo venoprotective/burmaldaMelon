@@ -180,4 +180,22 @@ public class Matrix4x4Test {
                 new float[]{13, 14, 15, 16});
         assertMatrixEquals(m, m.transpose().transpose());
     }
+
+    @Test
+    void inPlaceOperationsMutateMatrixAndVector() {
+        Matrix4x4 matrix = Matrix4x4.identity();
+        matrix.addInPlace(Matrix4x4.identity());
+        matrix.subInPlace(Matrix4x4.identity());
+        matrix.multiplyInPlace(Matrix4x4.identity());
+        matrix.data[0][3] = 5f;
+        matrix.transposeInPlace();
+        assertEquals(5f, matrix.data[3][0], DELTA);
+
+        Vector4f vector = new Vector4f(1, 2, 3, 4);
+        matrix.multiplyInPlace(vector);
+        assertEquals(1f, vector.x, DELTA);
+        assertEquals(2f, vector.y, DELTA);
+        assertEquals(3f, vector.z, DELTA);
+        assertEquals(9f, vector.w, DELTA);
+    }
 }

@@ -197,4 +197,26 @@ public class Matrix3x3Test {
                 new float[]{7, 8, 9});
         assertMatrixEquals(m, m.transpose().transpose());
     }
+
+    @Test
+    void inPlaceOperationsMutateMatrixAndVector() {
+        Matrix3x3 matrix = fromRows(
+                new float[]{1, 2, 3},
+                new float[]{4, 5, 6},
+                new float[]{7, 8, 9});
+        matrix.addInPlace(Matrix3x3.ones());
+        matrix.subInPlace(Matrix3x3.ones());
+        matrix.multiplyInPlace(Matrix3x3.identity());
+        matrix.transposeInPlace();
+        assertMatrixEquals(fromRows(
+                new float[]{1, 4, 7},
+                new float[]{2, 5, 8},
+                new float[]{3, 6, 9}), matrix);
+
+        Vector3f vector = new Vector3f(1, 1, 1);
+        matrix.multiplyInPlace(vector);
+        assertEquals(12f, vector.x, DELTA);
+        assertEquals(15f, vector.y, DELTA);
+        assertEquals(18f, vector.z, DELTA);
+    }
 }

@@ -54,6 +54,15 @@ public class Matrix3x3 {
         return new Matrix3x3(result);
     }
 
+    public void addInPlace(Matrix3x3 matrix) {
+        requireMatrix(matrix);
+        for (int row = 0; row < SIZE; row++) {
+            for (int col = 0; col < SIZE; col++) {
+                data[row][col] += matrix.data[row][col];
+            }
+        }
+    }
+
     public Matrix3x3 sub(Matrix3x3 matrix) {
         if (matrix == null) {
             throw new IllegalArgumentException("matrix must not be null");
@@ -67,6 +76,15 @@ public class Matrix3x3 {
         }
 
         return new Matrix3x3(result);
+    }
+
+    public void subInPlace(Matrix3x3 matrix) {
+        requireMatrix(matrix);
+        for (int row = 0; row < SIZE; row++) {
+            for (int col = 0; col < SIZE; col++) {
+                data[row][col] -= matrix.data[row][col];
+            }
+        }
     }
 
     public Matrix3x3 multiply(Matrix3x3 matrix) {
@@ -87,6 +105,14 @@ public class Matrix3x3 {
         return new Matrix3x3(result);
     }
 
+    public void multiplyInPlace(Matrix3x3 matrix) {
+        requireMatrix(matrix);
+        float[][] result = multiply(matrix).data;
+        for (int row = 0; row < SIZE; row++) {
+            System.arraycopy(result[row], 0, data[row], 0, SIZE);
+        }
+    }
+
     public Vector3f multiply(Vector3f vec) {
         if (vec == null) {
             throw new IllegalArgumentException("vector must not be null");
@@ -99,6 +125,13 @@ public class Matrix3x3 {
         return new Vector3f(x, y, z);
     }
 
+    public void multiplyInPlace(Vector3f vector) {
+        Vector3f result = multiply(vector);
+        vector.x = result.x;
+        vector.y = result.y;
+        vector.z = result.z;
+    }
+
     public Matrix3x3 transpose() {
         Matrix3x3 result = new Matrix3x3();
 
@@ -108,6 +141,22 @@ public class Matrix3x3 {
             }
         }
         return result;
+    }
+
+    public void transposeInPlace() {
+        for (int row = 0; row < SIZE; row++) {
+            for (int col = row + 1; col < SIZE; col++) {
+                float value = data[row][col];
+                data[row][col] = data[col][row];
+                data[col][row] = value;
+            }
+        }
+    }
+
+    private static void requireMatrix(Matrix3x3 matrix) {
+        if (matrix == null) {
+            throw new IllegalArgumentException("matrix must not be null");
+        }
     }
 
     private static void validateInput(float[][] inputData) {
