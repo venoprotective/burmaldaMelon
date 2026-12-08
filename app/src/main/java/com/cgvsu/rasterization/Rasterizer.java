@@ -137,33 +137,42 @@ public class Rasterizer {
         int dy = Math.abs(y2 - y1);
         int sx = x1 < x2 ? 1 : -1;
         int sy = y1 < y2 ? 1 : -1;
-        int err = dx - dy;
+        int steps = Math.max(dx, dy);
 
+        if (steps == 0) {
+            if (x1 >= 0 && x1 < width && y1 >= 0 && y1 < height) {
+                int idx = y1 * width + x1;
+                if (z1 <= zBuffer[idx] + 1e-6f) {
+                    zBuffer[idx] = z1;
+                    pixels[idx] = color;
+                }
+            }
+            return;
+        }
+
+        float dz = (z2 - z1) / steps;
+        float bias = Math.abs(dz) * 2f + 1e-6f;
+
+        int err = dx - dy;
         int x = x1, y = y1;
         float z = z1;
-        float dz = (dx > dy) ? (z2 - z1) / dx : (z2 - z1) / dy;
-
-        if (dx == 0 && dy == 0) dz = 0;
 
         while (true) {
             if (x >= 0 && x < width && y >= 0 && y < height) {
                 int idx = y * width + x;
-                if (z <= zBuffer[idx] + 1e-4f) {
+                if (z <= zBuffer[idx] + bias) {
                     zBuffer[idx] = z;
                     pixels[idx] = color;
                 }
             }
 
             if (x == x2 && y == y2) break;
+
             int e2 = 2 * err;
             if (e2 > -dy) { err -= dy; x += sx; }
             if (e2 <  dx) { err += dx; y += sy; }
-            
-            if (dx > dy) {
-                z += (x2 > x1) ? dz : -dz;
-            } else {
-                z += (y2 > y1) ? dz : -dz;
-            }
+
+            z += dz;
         }
     }
 }

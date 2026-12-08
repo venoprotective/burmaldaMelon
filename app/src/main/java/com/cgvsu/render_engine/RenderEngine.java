@@ -21,6 +21,8 @@ public class RenderEngine {
     private static float[] zBuffer;
     private static WritableImage image;
 
+    private static final int LINE_COLOR = 0xFF000000;
+
     public static void render(
             final GraphicsContext graphicsContext,
             final Camera camera,
@@ -38,7 +40,7 @@ public class RenderEngine {
             image = new WritableImage(width, height);
         }
 
-        Arrays.fill(pixels, 0xFFFFFFFF);
+        Arrays.fill(pixels, 0xEEEEEE);
         Arrays.fill(zBuffer, Float.MAX_VALUE);
 
         Matrix4f modelMatrix = rotateScaleTranslate();
@@ -50,10 +52,10 @@ public class RenderEngine {
         mvp.mul(projectionMatrix);
 
         final int nPolygons = mesh.polygons.size();
+
         for (int polygonInd = 0; polygonInd < nPolygons; ++polygonInd) {
             Polygon polygon = mesh.polygons.get(polygonInd);
             ArrayList<Integer> vIndices = polygon.getVertexIndices();
-
             if (vIndices.size() != 3) continue;
 
             int[] verX = new int[3];
@@ -63,33 +65,70 @@ public class RenderEngine {
 
             for (int i = 0; i < 3; i++) {
                 Vector3f v = mesh.vertices.get(vIndices.get(i));
-
                 Vector4f clip = new Vector4f(
                         v.x * mvp.m00 + v.y * mvp.m10 + v.z * mvp.m20 + mvp.m30,
                         v.x * mvp.m01 + v.y * mvp.m11 + v.z * mvp.m21 + mvp.m31,
                         v.x * mvp.m02 + v.y * mvp.m12 + v.z * mvp.m22 + mvp.m32,
                         v.x * mvp.m03 + v.y * mvp.m13 + v.z * mvp.m23 + mvp.m33);
 
-                if (clip.w <= 0.0001f) {
-                    skip = true;
-                    break;
-                }
+                if (clip.w <= 0.0001f) { skip = true; break; }
 
                 float ndcX = clip.x / clip.w;
                 float ndcY = clip.y / clip.w;
                 float ndcZ = clip.z / clip.w;
 
-                float screenX = (ndcX * 0.5f + 0.5f) * width;
-                float screenY = (-ndcY * 0.5f + 0.5f) * height;
-
-                verX[i] = Math.round(screenX);
-                verY[i] = Math.round(screenY);
+                verX[i] = Math.round((ndcX * 0.5f + 0.5f) * width);
+                verY[i] = Math.round((-ndcY * 0.5f + 0.5f) * height);
                 verZ[i] = ndcZ;
             }
 
             if (skip) continue;
 
             Rasterizer.fillTriangle(pixels, zBuffer, width, height, verX, verY, verZ);
+        }
+
+        for (int polygonInd = 0; polygonInd < nPolygons; ++polygonInd) {
+            Polygon polygon = mesh.polygons.get(polygonInd);
+            ArrayList<Integer> vIndices = polygon.getVertexIndices();
+            if (vIndices.size() != 3) continue;
+
+            int[] verX = new int[3];
+            int[] verY = new int[3];
+            float[] verZ = new float[3];
+            boolean skip = false;
+
+            for (int i = 0; i < 3; i++) {
+                Vector3f v = mesh.vertices.get(vIndices.get(i));
+                Vector4f clip = new Vector4f(
+                        v.x * mvp.m00 + v.y * mvp.m10 + v.z * mvp.m20 + mvp.m30,
+                        v.x * mvp.m01 + v.y * mvp.m11 + v.z * mvp.m21 + mvp.m31,
+                        v.x * mvp.m02 + v.y * mvp.m12 + v.z * mvp.m22 + mvp.m32,
+                        v.x * mvp.m03 + v.y * mvp.m13 + v.z * mvp.m23 + mvp.m33);
+
+                if (clip.w <= 0.0001f) { skip = true; break; }
+
+                float ndcX = clip.x / clip.w;
+                float ndcY = clip.y / clip.w;
+                float ndcZ = clip.z / clip.w;
+
+                verX[i] = Math.round((ndcX * 0.5f + 0.5f) * width);
+                verY[i] = Math.round((-ndcY * 0.5f + 0.5f) * height);
+                verZ[i] = ndcZ;
+            }
+
+            if (skip) continue;
+
+            Rasterizer.drawLine(pixels, zBuffer, width, height,
+                    verX[0], verY[0], verZ[0],
+                    verX[1], verY[1], verZ[1], LINE_COLOR);
+
+            Rasterizer.drawLine(pixels, zBuffer, width, height,
+                    verX[1], verY[1], verZ[1],
+                    verX[2], verY[2], verZ[2], LINE_COLOR);
+
+            Rasterizer.drawLine(pixels, zBuffer, width, height,
+                    verX[2], verY[2], verZ[2],
+                    verX[0], verY[0], verZ[0], LINE_COLOR);
         }
 
         image.getPixelWriter().setPixels(
