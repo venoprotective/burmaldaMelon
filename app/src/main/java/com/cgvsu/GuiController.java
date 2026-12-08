@@ -17,9 +17,12 @@ import java.io.IOException;
 import java.io.File;
 import javax.vecmath.Vector3f;
 
-import com.cgvsu.model.Model;
+import com.cgvsu.model.*;
 import com.cgvsu.objreader.ObjReader;
 import com.cgvsu.render_engine.Camera;
+
+import static com.cgvsu.model.NormalsCalculator.calculateVertexNormals;
+import static com.cgvsu.model.Triangulator.triangulate;
 
 public class GuiController {
 
@@ -80,6 +83,8 @@ public class GuiController {
         try {
             String fileContent = Files.readString(fileName);
             mesh = ObjReader.read(fileContent);
+            triangulate(mesh);
+            calculateVertexNormals(mesh);
             // todo: обработка ошибок
         } catch (IOException exception) {
 
