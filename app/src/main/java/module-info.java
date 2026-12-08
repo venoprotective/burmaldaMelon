@@ -4,6 +4,7 @@ module com.cgvsu {
     requires vecmath;
     requires java.desktop;
     requires static org.junit.jupiter.api;
+    requires javafx.graphics;
 
 
     opens com.cgvsu to javafx.fxml;
