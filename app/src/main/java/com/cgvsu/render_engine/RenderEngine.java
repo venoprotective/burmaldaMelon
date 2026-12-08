@@ -53,6 +53,18 @@ public class RenderEngine {
 
         final int nPolygons = mesh.polygons.size();
 
+        renderPolygons(nPolygons, mesh, mvp, height, width);
+        renderMeshWithZBuffer(nPolygons, mesh, mvp, height, width);
+
+        image.getPixelWriter().setPixels(
+                0, 0, width, height,
+                PixelFormat.getIntArgbInstance(),
+                pixels, 0, width);
+
+        graphicsContext.drawImage(image, 0, 0);
+    }
+
+    public static void renderPolygons(int nPolygons, Model mesh, Matrix4f mvp, int height, int width){
         for (int polygonInd = 0; polygonInd < nPolygons; ++polygonInd) {
             Polygon polygon = mesh.polygons.get(polygonInd);
             ArrayList<Integer> vIndices = polygon.getVertexIndices();
@@ -86,7 +98,9 @@ public class RenderEngine {
 
             Rasterizer.fillTriangle(pixels, zBuffer, width, height, verX, verY, verZ);
         }
+    }
 
+    public static void renderMeshWithZBuffer(int nPolygons, Model mesh, Matrix4f mvp, int height, int width){
         for (int polygonInd = 0; polygonInd < nPolygons; ++polygonInd) {
             Polygon polygon = mesh.polygons.get(polygonInd);
             ArrayList<Integer> vIndices = polygon.getVertexIndices();
@@ -130,12 +144,5 @@ public class RenderEngine {
                     verX[2], verY[2], verZ[2],
                     verX[0], verY[0], verZ[0], LINE_COLOR);
         }
-
-        image.getPixelWriter().setPixels(
-                0, 0, width, height,
-                PixelFormat.getIntArgbInstance(),
-                pixels, 0, width);
-
-        graphicsContext.drawImage(image, 0, 0);
     }
 }
