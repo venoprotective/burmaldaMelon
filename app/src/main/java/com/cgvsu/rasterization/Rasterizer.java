@@ -127,7 +127,7 @@ public class Rasterizer {
         return min;
     }
 
-    public static void drawLine(
+    public static void drawLineWithZ(
             int[] pixels, float[] zBuffer, int width, int height,
             int x1, int y1, float z1,
             int x2, int y2, float z2,
@@ -173,6 +173,30 @@ public class Rasterizer {
             if (e2 <  dx) { err += dx; y += sy; }
 
             z += dz;
+        }
+    }
+
+    private static void drawLineNoZ(
+            int[] pixels, int width, int height,
+            int x1, int y1, int x2, int y2, int color) {
+
+        int dx = Math.abs(x2 - x1);
+        int dy = Math.abs(y2 - y1);
+        int sx = x1 < x2 ? 1 : -1;
+        int sy = y1 < y2 ? 1 : -1;
+        int err = dx - dy;
+
+        int x = x1, y = y1;
+        while (true) {
+            if (x >= 0 && x < width && y >= 0 && y < height) {
+                pixels[y * width + x] = color;
+            }
+
+            if (x == x2 && y == y2) break;
+
+            int e2 = 2 * err;
+            if (e2 > -dy) { err -= dy; x += sx; }
+            if (e2 <  dx) { err += dx; y += sy; }
         }
     }
 }
