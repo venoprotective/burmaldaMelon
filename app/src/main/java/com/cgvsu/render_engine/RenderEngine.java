@@ -1,14 +1,25 @@
 package com.cgvsu.render_engine;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 
 import com.cgvsu.math.Vector3f;
+import com.cgvsu.math.Matrix4x4;
 import javafx.scene.canvas.GraphicsContext;
 import javax.vecmath.*;
 import com.cgvsu.model.Model;
+import javafx.scene.image.WritableImage;
+
 import static com.cgvsu.render_engine.GraphicConveyor.*;
 
 public class RenderEngine {
+
+    // кэш буферов чтобы не создавать каждый раз
+    private static int cachedWidth = -1;
+    private static int cachedHeight = -1;
+    private static int[] pixels;
+    private static float[] zBuffer;
+    private static WritableImage image;
 
     public static void render(
             final GraphicsContext graphicsContext,
@@ -17,6 +28,19 @@ public class RenderEngine {
             final int width,
             final int height)
     {
+
+        // Если размер экрана изменился — пересоздаём буферы
+        if (width != cachedWidth || height != cachedHeight) {
+            cachedWidth = width;
+            cachedHeight = height;
+            pixels = new int[width * height];
+            zBuffer = new float[width * height];
+            image = new WritableImage(width, height);
+        }
+        
+        Arrays.fill(pixels, 0x111111);
+        Arrays.fill(zBuffer, Float.MAX_VALUE);
+
         Matrix4f modelMatrix = rotateScaleTranslate();
         Matrix4f viewMatrix = camera.getViewMatrix();
         Matrix4f projectionMatrix = camera.getProjectionMatrix();
