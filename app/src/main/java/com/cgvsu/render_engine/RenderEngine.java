@@ -55,9 +55,9 @@ public class RenderEngine {
 
         final int nPolygons = mesh.polygons.size();
 
-        renderMesh(nPolygons, mesh, mvp, height, width);
-        //renderPolygons(nPolygons, mesh, mvp, height, width);
-        //renderMeshWithZBuffer(nPolygons, mesh, mvp, height, width);
+        //renderMesh(nPolygons, mesh, mvp, height, width);
+        renderPolygons(nPolygons, mesh, mvp, height, width);
+        renderMeshWithZBuffer(nPolygons, mesh, mvp, height, width);
 
         image.getPixelWriter().setPixels(
                 0, 0, width, height,
